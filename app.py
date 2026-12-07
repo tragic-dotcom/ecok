@@ -6,7 +6,8 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from flask import (
-    Flask, render_template, request, redirect, url_for, session, flash
+    Flask, render_template, request, redirect, url_for, session, flash,
+    send_from_directory
 )
 from pymongo import MongoClient, ASCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
@@ -947,6 +948,15 @@ def admin_eliminar_usuario(usuario_id):
     db.usuarios.delete_one({"_id": ObjectId(usuario_id)})
     flash("Usuario eliminado.", "success")
     return redirect(url_for("admin_usuarios"))
+
+@app.route("/sw.js")
+def service_worker():
+    """Serve the PWA worker at the root so it can control the full app scope."""
+    response = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript", max_age=0)
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 @app.route("/health")
 def health():

@@ -1,1 +1,26 @@
-{"name":"EcoBlack","short_name":"EcoBlack","start_url":"/","display":"standalone","background_color":"#030303","theme_color":"#070707","description":"Módulos inteligentes de carga, paquetes y monedero EcoBlack.","icons":[{"src":"/static/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "Biblioteca CBTIS 272",
+  "short_name": "Biblioteca 272",
+  "description": "Catálogo digital, apartados de libros, préstamos y cupones de Biblioteca CBTIS 272.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f4f3ed",
+  "theme_color": "#174a3a",
+  "categories": ["education", "books", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Catálogo", "short_name": "Catálogo", "url": "/", "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mis apartados", "short_name": "Apartados", "url": "/mis-apartados", "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mi perfil", "short_name": "Perfil", "url": "/perfil", "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

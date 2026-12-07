@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#174a3a">
+  <meta name="application-name" content="Biblioteca CBTIS 272">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Biblioteca 272">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
   <title>{% block title %}Biblioteca CBTIS 272{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,11 +53,31 @@
       <button id="trayToggle" class="tray-trigger" type="button" aria-expanded="false" aria-controls="readingTray" title="Abrir mis apartados">
         <i class="bi bi-bookmark-star"></i><span class="tray-trigger-label">Mi bandeja</span><b id="trayCount">{{ bandeja_pendientes }}</b>
       </button>
+      <button id="pwaInstallBtn" class="pwa-install-btn" type="button" aria-label="Instalar Biblioteca CBTIS 272"><i class="bi bi-download"></i><span>Instalar</span></button>
       <button id="themeToggle" class="theme-switch" type="button" aria-label="Cambiar tema" aria-pressed="false"><i class="bi bi-moon-stars-fill theme-icon"></i></button>
       <a class="admin-crown-link" href="{% if session.rol == 'admin' %}{{ url_for('admin_panel') }}{% else %}{{ url_for('admin_login') }}{% endif %}" title="Acceso de administrador" aria-label="Acceso de administrador"><i class="bi bi-crown-fill"></i></a>
     </div>
   </div>
 </nav>
+
+<div class="modal fade" id="pwaInstallHelp" tabindex="-1" aria-labelledby="pwaInstallHelpTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content pwa-help-modal">
+      <div class="modal-header border-0 pb-0">
+        <div><span class="pwa-modal-kicker">BIBLIOTECA CBTIS 272</span><h2 class="modal-title fs-5 fw-bold" id="pwaInstallHelpTitle">Instala la aplicación</h2></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <p class="small text-muted">Agrega Biblioteca CBTIS 272 a tu pantalla de inicio para abrirla directamente, como una app.</p>
+        <div class="pwa-platform-tip"><i class="bi bi-android2"></i><div><strong>Android · Chrome</strong><span>Toca “Instalar” cuando aparezca el aviso, o abre el menú ⋮ y selecciona “Instalar aplicación” o “Añadir a pantalla principal”.</span></div></div>
+        <div class="pwa-platform-tip"><i class="bi bi-apple"></i><div><strong>iPhone · Safari</strong><span>Toca Compartir <i class="bi bi-share"></i>, elige “Añadir a pantalla de inicio” y después “Añadir”.</span></div></div>
+        <div class="pwa-platform-tip"><i class="bi bi-laptop"></i><div><strong>Computadora · Chrome o Edge</strong><span>Usa el icono de instalación que aparece en la barra de direcciones o el menú del navegador.</span></div></div>
+        <p class="pwa-modal-note mb-0"><i class="bi bi-wifi me-1"></i>Necesitarás internet para iniciar sesión, consultar apartados y sincronizar préstamos y cupones.</p>
+      </div>
+      <div class="modal-footer border-0 pt-0"><button class="btn btn-bosque w-100" type="button" data-bs-dismiss="modal">Entendido</button></div>
+    </div>
+  </div>
+</div>
 
 <section id="readingTray" class="reading-tray" aria-hidden="true">
   <div class="reading-tray-inner">

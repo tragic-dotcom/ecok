@@ -38,3 +38,6 @@ Crea usuario de base de datos con permisos lectura/escritura. Agrega el acceso d
 
 6) LOCAL
 Ejecuta INICIAR_LOCAL.bat. SQLite local. Admin demo: brocoly / 4. Ocho libros demo si el catálogo está vacío.
+
+INSTALAR LA APP DESDE LA URL PUBLICADA
+Despues del deploy, abre la URL HTTPS en Chrome/Android o Safari/iPhone y utiliza el boton Instalar de la barra superior (iPhone: Compartir > Añadir a pantalla de inicio). Tambien se puede instalar desde Chrome/Edge en computadora. El icono abre el catalogo en una ventana propia. Es una PWA; no es un APK ni requiere Play Store.

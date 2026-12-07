@@ -67,3 +67,54 @@
   setTheme(savedTheme);
   themeToggle?.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 })();
+
+
+// PWA: permite instalar la biblioteca desde la URL segura de Render.
+(() => {
+  const installButton = document.getElementById('pwaInstallBtn');
+  const helpModalElement = document.getElementById('pwaInstallHelp');
+  let installPrompt = null;
+
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone() && installButton) installButton.hidden = true;
+
+  // El service worker se sirve desde /sw.js para controlar toda la aplicación.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .catch(error => console.warn('No se pudo registrar el modo instalable:', error));
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton?.classList.add('is-install-ready');
+    if (installButton) installButton.setAttribute('aria-label', 'Instalar aplicación');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (installButton) installButton.hidden = true;
+  });
+
+  installButton?.addEventListener('click', async () => {
+    if (isStandalone()) {
+      installButton.hidden = true;
+      return;
+    }
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice?.outcome === 'accepted') installButton.hidden = true;
+      installPrompt = null;
+      return;
+    }
+    // iOS Safari and some browsers use a manual Add-to-Home-Screen flow.
+    if (window.bootstrap?.Modal && helpModalElement) {
+      window.bootstrap.Modal.getOrCreateInstance(helpModalElement).show();
+    } else {
+      window.alert('Para instalar: abre el menú de tu navegador y elige “Añadir a pantalla de inicio” o “Instalar aplicación”.');
+    }
+  });
+})();

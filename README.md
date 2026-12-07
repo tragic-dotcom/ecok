@@ -109,3 +109,15 @@ git push -u origin main
 ```
 
 No subas `.env`, `instance/`, claves locales, archivos SQLite ni el historial de otro proyecto. El archivo `.env.example` sí se puede subir porque contiene solo marcadores y campos vacíos.
+
+## Instalar como aplicación en el celular o computadora (PWA)
+
+Después de subir los cambios a GitHub y completar el despliegue de Render, abre la URL HTTPS pública del servicio. En la barra superior aparece el botón **Instalar**.
+
+- **Android / Chrome:** pulsa **Instalar** y acepta el aviso. Si el navegador no muestra el aviso, abre el menú ⋮ y elige **Instalar aplicación** o **Añadir a pantalla principal**.
+- **iPhone / Safari:** abre la URL en Safari, pulsa **Compartir** → **Añadir a pantalla de inicio** → **Añadir**.
+- **Windows / macOS / Chrome o Edge:** pulsa **Instalar** en la barra superior de la página o usa el icono de instalación de la barra de direcciones.
+
+La aplicación aparece con el icono de Biblioteca CBTIS 272 y abre en una ventana independiente, directamente en el catálogo. Si el usuario ya inició sesión en ese navegador, su sesión puede continuar mientras la cookie siga vigente; de lo contrario tendrá que iniciar sesión normalmente.
+
+La PWA guarda archivos estáticos (estilos, scripts e iconos) para acelerar la apertura. Las cuentas, libros, apartados, préstamos y cupones siguen consultándose en el servidor, así que para esas funciones se requiere internet. No es un APK ni se publica automáticamente en Google Play o App Store; se instala desde la web segura de Render.

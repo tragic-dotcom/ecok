@@ -39,3 +39,13 @@ FLASK_DEBUG=false
 
 .env.example se sube; .env real no. .gitignore excluye .env, instance, SQLite y entornos virtuales.
 Los datos de prueba SQLite no se copian automáticamente a Atlas.
+
+INSTALAR COMO APP DESPUES DE PUBLICAR EN RENDER
+1. Sube estos cambios a GitHub y espera a que Render termine el deploy.
+2. Abre la URL HTTPS de Render desde el celular.
+3. En Android/Chrome pulsa el boton Instalar de la barra superior y acepta. Si no aparece el aviso, menu ⋮ > Instalar aplicacion / Añadir a pantalla principal.
+4. En iPhone/Safari: Compartir > Añadir a pantalla de inicio > Añadir.
+5. En computadora/Chrome o Edge: pulsa Instalar en la pagina o el icono de la barra de direcciones.
+6. La app aparece con su icono y abre directamente en el catalogo. Si no hay sesion activa, inicia sesion normalmente.
+
+Es una PWA instalable, no un APK de Play Store. Los datos de usuario y biblioteca requieren internet; solo archivos estaticos se guardan en cache.
