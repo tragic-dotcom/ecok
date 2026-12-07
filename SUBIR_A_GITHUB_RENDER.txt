@@ -1,65 +1,40 @@
-ANDERSON BIBLIOTECA - UN SOLO PROYECTO PARA LOCAL + GITHUB + RENDER
+ANDERSON BIBLIOTECA - SUBIR A GITHUB + RENDER
 
-NO HAY ZIP SEPARADO LOCAL/PRODUCCION.
-El mismo app.py selecciona SQLite en local y MongoDB Atlas en Render mediante DATABASE_MODE.
+Usa esta misma carpeta para pruebas locales y producción. No hay dos ZIP diferentes.
 
-1) PRUEBA LOCAL
-- Extrae el ZIP y entra a la carpeta Anderson.
-- Ejecuta INICIAR_LOCAL.bat.
-- Abre http://127.0.0.1:5000
-- SQLite guarda los datos en instance/biblioteca.local.sqlite3.
-- Acceso administrador demo local: brocoly / 4.
-- Se crean 8 libros predeterminados si la colección de libros está vacía.
-
-2) SUBIR A GITHUB
-Dentro de la carpeta Anderson:
+1) GITHUB
+Extrae el ZIP y abre la carpeta Anderson-Biblioteca-UNIFICADO.
+Ejecuta:
 
 git init
 git branch -M main
 git add .
-git commit -m "Anderson Biblioteca: libros demo y cupones QR acumulables"
+git commit -m "Anderson Biblioteca: catálogo demo y cupones QR acumulables"
 git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
 git push -u origin main
 
-3) CONECTAR CON RENDER
-- En Render selecciona New > Blueprint.
-- Conecta el repositorio de GitHub.
-- Render lee render.yaml automáticamente.
+2) RENDER
+- New > Blueprint y conecta el repositorio.
 - Build: pip install -r requirements.txt
 - Start: gunicorn app:app --workers 2 --threads 4 --timeout 120
 - Health check: /health
 
-4) VARIABLES DE RENDER
-DATABASE_MODE=mongo                  (ya configurado en render.yaml)
-MONGO_URI=tu URI real de MongoDB Atlas
-MONGO_DB=biblioteca_db                (ya configurado)
-SECRET_KEY=Render la genera con generateValue
-COOKIE_SECURE=true                    (ya configurado)
-FLASK_DEBUG=false                     (ya configurado)
-ADMIN_USERNAME=brocoly                (ya configurado)
-ADMIN_PASSWORD=contraseña segura      (obligatoria)
-ADMIN_EMAIL=brocoly@biblioteca.local  (ya configurado)
-APP_BASE_URL=https://tu-servicio.onrender.com  (opcional, recomendado para QR)
+3) VARIABLES EN RENDER
+DATABASE_MODE=mongo (render.yaml)
+MONGO_URI=tu URI real Atlas (obligatoria)
+MONGO_DB=biblioteca_db (render.yaml)
+SECRET_KEY=Render genera valor
+ADMIN_USERNAME=brocoly (render.yaml)
+ADMIN_PASSWORD=elige una contraseña segura (obligatoria)
+APP_BASE_URL=https://TU-SERVICIO.onrender.com (opcional; Render puede detectar RENDER_EXTERNAL_URL)
+COOKIE_SECURE=true (render.yaml)
+FLASK_DEBUG=false (render.yaml)
 
-Si deseas conservar la contraseña anterior en Render, puedes poner ADMIN_PASSWORD=4, pero es muy débil; utiliza una contraseña segura para producción.
+4) ATLAS
+Crea usuario de base de datos con permisos lectura/escritura. Agrega el acceso de red de Render. El clúster debe soportar transacciones.
 
-5) CONFIGURACIÓN DE ATLAS
-- Crea/usa un usuario de base de datos con permisos de lectura y escritura.
-- En Network Access, permite la conexión del servicio Render.
-- Copia la URI de Connect > Drivers en MONGO_URI.
-- Atlas debe ser un clúster que soporte transacciones (replica set).
+5) .ENV
+.env.example sí se sube y contiene MONGO_URI vacía más el formato comentado. El .env real y credenciales reales nunca se suben. Usa Environment de Render para MONGO_URI y ADMIN_PASSWORD.
 
-6) LIBROS PREDETERMINADOS
-Si biblioteca_db.libros está vacía, se insertan automáticamente 8 libros de muestra. No se duplican en los siguientes arranques. Si ya existen libros, no se reemplaza ni borra el catálogo.
-
-7) CUPONES QR ACUMULABLES
-En Administración > Cupones QR:
-- Personas que pueden canjearlo = límite total de usuarios. 1 significa QR global de un solo uso.
-- Cupones por escaneo = cuántos créditos recibe cada usuario.
-- Cada cuenta solo canjea el mismo QR una vez.
-- Los cupones de diferentes QRs se acumulan en el monedero del perfil.
-- En la devolución, el administrador marca Aplicar cupón para gastar 1 crédito y registrar la devolución gratuita.
-- El administrador puede activar/desactivar campañas QR.
-
-NO SUBIR A GITHUB:
-.env, instance/, archivos SQLite, .venv/ ni claves locales. El .gitignore ya los excluye. Sí se debe subir .env.example y render.yaml.
+6) LOCAL
+Ejecuta INICIAR_LOCAL.bat. SQLite local. Admin demo: brocoly / 4. Ocho libros demo si el catálogo está vacío.

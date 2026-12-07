@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: anderson-biblioteca
+    name: biblioteca-anderson
     runtime: python
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120
@@ -14,15 +14,13 @@ services:
         value: biblioteca_db
       - key: SECRET_KEY
         generateValue: true
-      - key: COOKIE_SECURE
-        value: "true"
-      - key: FLASK_DEBUG
-        value: "false"
       - key: ADMIN_USERNAME
         value: brocoly
       - key: ADMIN_PASSWORD
         sync: false
-      - key: ADMIN_EMAIL
-        value: brocoly@biblioteca.local
       - key: APP_BASE_URL
         sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FLASK_DEBUG
+        value: "false"

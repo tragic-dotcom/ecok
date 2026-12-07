@@ -1,28 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Cupón QR · Biblioteca{% endblock %}
+{% block title %}Cupón QR · Biblioteca CBTIS 272{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7 col-lg-6">
-    <div class="card border-0 shadow-sm p-4 text-center coupon-landing">
-      <div class="display-4 text-success mb-2"><i class="bi bi-ticket-perforated"></i></div>
-      <span class="badge text-bg-success align-self-center mb-2">CUPÓN DE DEVOLUCIÓN GRATIS</span>
-      <h1 class="h3 fw-bold">{{ cupon.nombre }}</h1>
-      <p class="text-muted">{{ cupon.descripcion }}</p>
-      <div class="row g-2 my-3">
-        <div class="col-6"><div class="bg-light rounded-3 p-3 h-100"><div class="small text-muted">Canjes disponibles</div><strong class="h4 mb-0">{{ [cupon.max_canjeos - cupon.canjeos, 0]|max }}</strong></div></div>
-        <div class="col-6"><div class="bg-light rounded-3 p-3 h-100"><div class="small text-muted">Recibes al escanear</div><strong class="h4 mb-0">{{ cupon.cupones_por_canje }}</strong></div></div>
-      </div>
-      <div class="alert alert-success text-start small"><i class="bi bi-info-circle me-1"></i>Cada QR puede canjearse una sola vez por cuenta. Puedes acumular créditos al canjear otros QR distintos. Cada crédito cubre una devolución gratis.</div>
-      <p class="small text-muted mb-3">Tu saldo actual: <strong>{{ saldo }}</strong> cupón(es)</p>
-      {% if ya_canjeado %}
-        <div class="alert alert-warning mb-0">Tu cuenta ya canjeó este QR. No se puede repetir.</div>
-      {% elif agotado or vencido or not cupon.activo %}
-        <div class="alert alert-danger mb-0">Este cupón ya no está disponible.</div>
-      {% else %}
-        <form method="POST"><button class="btn btn-bosque btn-lg w-100"><i class="bi bi-plus-circle me-1"></i>Canjear y agregar a mis cupones</button></form>
-      {% endif %}
-      <a class="btn btn-link mt-2" href="{{ url_for('mis_cupones') }}">Ver mi monedero</a>
+<section class="public-receipt-wrap">
+  <article class="public-receipt-card coupon-landing-card">
+    <div class="receipt-topline"><span><i class="bi bi-book-half me-2"></i>BIBLIOTECA CBTIS 272</span><span class="receipt-verified"><i class="bi bi-ticket-perforated me-1"></i>CUPÓN QR</span></div>
+    <div class="receipt-mark"><i class="bi bi-gift"></i></div>
+    <span class="section-kicker">BENEFICIO DE BIBLIOTECA</span>
+    <h1>{{ cupon.nombre }}<br><em>devolución gratis.</em></h1>
+    <p class="text-muted">{{ cupon.descripcion }}</p>
+    <div class="row g-3 my-3">
+      <div class="col-6"><div class="coupon-stat"><small>CANJES DISPONIBLES</small><strong>{{ [cupon.max_canjeos - cupon.canjeos, 0]|max }}</strong></div></div>
+      <div class="col-6"><div class="coupon-stat"><small>CRÉDITOS POR QR</small><strong>{{ cupon.cupones_por_canje }}</strong></div></div>
     </div>
-  </div>
-</div>
+    <p class="receipt-footnote"><i class="bi bi-info-circle me-1"></i>Cada cuenta puede canjear este QR una sola vez. Puedes acumular créditos al canjear otros QR diferentes. Cada crédito se utiliza al registrar una devolución.</p>
+    {% if ya_canjeado %}
+      <div class="alert alert-warning">Tu cuenta ya canjeó este QR. No se puede repetir.</div>
+    {% elif agotado or vencido or not cupon.activo %}
+      <div class="alert alert-danger">Este cupón ya no está disponible.</div>
+    {% elif autenticado %}
+      <p class="small text-muted">Tu saldo actual: <strong>{{ saldo }}</strong> cupón(es).</p>
+      <form method="POST"><button class="btn btn-bosque w-100"><i class="bi bi-plus-circle me-2"></i>Canjear cupón y agregar a mi perfil</button></form>
+    {% else %}
+      <p class="small text-muted">Inicia sesión para guardar este beneficio en tu monedero.</p>
+      <a class="btn btn-bosque w-100" href="{{ url_for('login', next=url_for('cupon_publico', codigo=cupon.codigo)) }}">Iniciar sesión y canjear <i class="bi bi-arrow-up-right ms-1"></i></a>
+      <a class="btn btn-outline-dark w-100 mt-2" href="{{ url_for('registro', next=url_for('cupon_publico', codigo=cupon.codigo)) }}">Crear cuenta</a>
+    {% endif %}
+    {% if autenticado %}<a href="{{ url_for('mis_cupones') }}" class="btn btn-link w-100 mt-2">Ver mi monedero</a>{% endif %}
+  </article>
+</section>
 {% endblock %}

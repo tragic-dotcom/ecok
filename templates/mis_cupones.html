@@ -1,16 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Mis cupones · Biblioteca{% endblock %}
+{% block title %}Mis cupones · Biblioteca CBTIS 272{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-  <div><span class="text-success small fw-semibold">MONEDERO DIGITAL</span><h1 class="h3 fw-bold mb-0">Mis cupones</h1></div>
-  <a href="{{ url_for('perfil') }}" class="btn btn-outline-dark">Volver al perfil</a>
-</div>
-<div class="card border-0 shadow-sm p-4 mb-4 bg-success text-white">
-  <div class="small opacity-75">Saldo acumulado</div><div class="display-3 fw-bold">{{ saldo }}</div><div>devoluciones gratis disponibles</div>
-</div>
+<section class="page-heading-row">
+  <div><span class="section-kicker">MONEDERO DIGITAL</span><h1 class="page-title">Mis cupones</h1><p class="page-subtitle">Los créditos de diferentes códigos QR se suman en este saldo.</p></div>
+  <a href="{{ url_for('perfil') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-arrow-left me-1"></i>Volver al perfil</a>
+</section>
+<div class="coupon-balance-panel mb-4"><div><span>DEVOLUCIONES GRATIS DISPONIBLES</span><strong>{{ saldo }}</strong><small>crédito(s) acumulados</small></div><i class="bi bi-ticket-perforated"></i></div>
 {% if canjes %}
-<div class="table-responsive"><table class="table align-middle bg-white"><thead><tr><th>Cupón QR</th><th>Código</th><th>Créditos recibidos</th><th>Canjeado</th></tr></thead><tbody>
-{% for c in canjes %}<tr><td class="fw-semibold">{{ c.nombre_cupon or 'Devolución gratis' }}</td><td><code>{{ c.codigo }}</code></td><td>+{{ c.cupones_otorgados }}</td><td>{{ c.canjeado_en.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endfor %}
+<div class="table-responsive apartados-table-wrap"><table class="table align-middle tabla-admin mb-0"><thead class="table-light"><tr><th>Cupón</th><th>Código QR</th><th>Créditos recibidos</th><th>Fecha de canje</th></tr></thead><tbody>
+{% for c in canjes %}<tr><td class="fw-semibold">{{ c.nombre_cupon or 'Devolución gratis' }}</td><td><code>{{ c.codigo }}</code></td><td><span class="badge bg-success">+{{ c.cupones_otorgados }}</span></td><td class="small text-muted">{{ c.canjeado_en.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endfor %}
 </tbody></table></div>
-{% else %}<div class="text-center text-muted py-5">Aún no has canjeado ningún QR.</div>{% endif %}
+{% else %}<div class="apartados-empty"><i class="bi bi-ticket-perforated"></i><h2>Aún no tienes cupones</h2><p>Escanea un QR promocional de la biblioteca para acumular créditos.</p><a href="{{ url_for('index') }}" class="btn btn-bosque">Ir al catálogo</a></div>{% endif %}
 {% endblock %}

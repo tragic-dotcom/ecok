@@ -4,15 +4,17 @@ cd /d "%~dp0"
 title Anderson Biblioteca - Local
 set DATABASE_MODE=local
 set COOKIE_SECURE=false
+set FLASK_DEBUG=true
 
 echo.
 echo ============================================
-echo       ANDERSON BIBLIOTECA - LOCAL
+echo       ANDERSON BIBLIOTECA CBTIS 272
 echo ============================================
 echo.
 where py >nul 2>&1
 if errorlevel 1 (
   echo ERROR: No se encontro Python Launcher (py).
+  echo Instala Python 3.12 y vuelve a intentarlo.
   pause
   exit /b 1
 )
@@ -34,13 +36,15 @@ echo [3/3] Instalando dependencias...
 if errorlevel 1 goto error
 echo.
 echo Abriendo http://127.0.0.1:5000
-echo Admin local: brocoly / 4
+echo Modo local SQLite - no se necesita MongoDB Atlas.
+echo Admin de prueba: brocoly / 4
 echo Los datos se guardan en instance\biblioteca.local.sqlite3
 echo.
 ".venv\Scripts\python.exe" app.py
 goto end
 :error
-echo Ocurrio un error al preparar el entorno.
+echo.
+echo No se pudo preparar el entorno. Revisa el mensaje anterior.
 pause
 :end
 endlocal

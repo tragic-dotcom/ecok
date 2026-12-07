@@ -19,11 +19,12 @@
   </div>
 
   <div class="col-md-6">
-    <div class="card p-4 h-100 mb-3">
-      <h2 class="h5 fw-semibold mb-2"><i class="bi bi-ticket-perforated me-2 text-success"></i>Monedero de cupones</h2>
-      <div class="display-5 fw-bold text-success">{{ usuario.cupones_devolucion }}</div>
-      <p class="text-muted small mb-3">Cada cupón cubre una devolución gratis. Puedes acumular cupones al canjear distintos códigos QR.</p>
-      <a class="btn btn-bosque" href="{{ url_for('mis_cupones') }}">Ver movimientos de cupones</a>
+    <div class="card p-4 mb-3 coupon-wallet-card">
+      <div class="d-flex justify-content-between align-items-center gap-3">
+        <div><span class="section-kicker">MONEDERO DIGITAL</span><h2 class="h5 fw-semibold mb-1">Devoluciones gratis</h2><p class="small text-muted mb-0">Puedes acumular cupones de distintos QR.</p></div>
+        <div class="coupon-wallet-count">{{ usuario.cupones_devolucion }}</div>
+      </div>
+      <a class="btn btn-bosque mt-3" href="{{ url_for('mis_cupones') }}">Ver movimientos <i class="bi bi-arrow-up-right ms-1"></i></a>
     </div>
     <div class="credencial h-100 d-flex flex-column justify-content-between text-center">
       <div>

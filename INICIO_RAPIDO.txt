@@ -1,51 +1,41 @@
-ANDERSON BIBLIOTECA - UN SOLO PROYECTO LOCAL + GITHUB + RENDER
+ANDERSON BIBLIOTECA CBTIS 272 · UN SOLO PROYECTO LOCAL + GITHUB + RENDER
 
 LOCAL (SIN ATLAS)
 1. Extrae el ZIP.
-2. Abre la carpeta Anderson, donde están app.py y requirements.txt.
+2. Abre la carpeta Anderson-Biblioteca-UNIFICADO.
 3. Haz doble clic en INICIAR_LOCAL.bat.
-4. Abre http://127.0.0.1:5000
-5. Acceso admin local: usuario brocoly / contraseña 4.
+4. Abre http://127.0.0.1:5000.
+5. Admin de prueba local: brocoly / 4 (entra con el botón de corona).
+6. Los datos locales quedan en instance/biblioteca.local.sqlite3.
 
-No necesitas activar PowerShell ni configurar MONGO_URI. DATABASE_MODE=local utiliza SQLite en instance/biblioteca.local.sqlite3. Al iniciar por primera vez se cargan libros de muestra.
+No se necesita activar PowerShell ni configurar MONGO_URI para probar localmente.
 
-Manual desde PowerShell (sin activar scripts):
-py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:DATABASE_MODE="local"
-.venv\Scripts\python.exe app.py
+LIBROS
+Si el catálogo está vacío, aparecen automáticamente ocho libros demo. No se duplican ni borran libros previos.
 
-LIBROS DE MUESTRA
-Se agregan automáticamente una sola vez cuando el catálogo está vacío. Puedes administrar libros desde el panel admin.
+CUPONES QR
+En Administración crea una campaña y configura:
+- Personas/canjes máximos: 1 = QR de un solo canje global; un número mayor permite más cuentas.
+- Cupones por escaneo: 1–50 créditos por cuenta.
+- Días: 0 = sin vencimiento.
+Cada cuenta puede canjear cada QR una sola vez. QR distintos acumulan créditos en Perfil > Cupones. El administrador aplica un crédito al registrar la devolución.
 
-CUPONES QR ACUMULABLES
-- Solo el administrador crea los QR.
-- El administrador configura cuántas personas pueden canjear cada QR.
-- También elige cuántos cupones de devolución gratis entrega cada escaneo válido.
-- Cada usuario puede canjear un mismo QR una sola vez.
-- Los cupones de QR distintos se acumulan en el perfil.
-- Al registrar una devolución desde Admin, se puede marcar "Aplicar cupón" para consumir un crédito.
-
-ADMIN LOCAL: brocoly / 4
-
-GITHUB + RENDER (MISMO CÓDIGO)
-1. Sube el contenido de esta carpeta a tu repositorio GitHub. Incluye render.yaml.
-2. Conecta el repositorio en Render usando Blueprint.
-3. En Environment completa MONGO_URI y ADMIN_PASSWORD; APP_BASE_URL es opcional.
-4. render.yaml configura DATABASE_MODE=mongo, MONGO_DB=biblioteca_db, genera SECRET_KEY y usa /health.
-5. En Atlas, el usuario de base de datos necesita permisos de lectura/escritura y Network Access debe permitir a Render.
+GITHUB + RENDER
+El mismo código sirve para producción. Sube la carpeta completa a GitHub y crea el servicio con render.yaml (Blueprint).
+Build: pip install -r requirements.txt
+Start: gunicorn app:app --workers 2 --threads 4 --timeout 120
+Health: /health
 
 Variables Render:
 DATABASE_MODE=mongo
-MONGO_URI=tu URI real Atlas
+MONGO_URI=URI real de MongoDB Atlas
 MONGO_DB=biblioteca_db
-SECRET_KEY=generada por Render
+SECRET_KEY=Render la genera automáticamente
+ADMIN_USERNAME=brocoly
+ADMIN_PASSWORD=contraseña privada segura
+APP_BASE_URL=URL pública de Render (opcional)
 COOKIE_SECURE=true
 FLASK_DEBUG=false
-ADMIN_USERNAME=brocoly
-ADMIN_PASSWORD=elige una contraseña segura
-ADMIN_EMAIL=brocoly@biblioteca.local
-APP_BASE_URL=URL pública del servicio (opcional)
 
-IMPORTANTE: .env.example sí se sube, .env real no. .gitignore excluye .env, instance y SQLite.
-La cuenta brocoly/4 es solo para pruebas locales. En Render define ADMIN_PASSWORD con una contraseña segura.
+.env.example se sube; .env real no. .gitignore excluye .env, instance, SQLite y entornos virtuales.
+Los datos de prueba SQLite no se copian automáticamente a Atlas.
