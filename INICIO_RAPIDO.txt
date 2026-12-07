@@ -1,33 +1,31 @@
-PROYECTO QR - FLASK + MONGODB ATLAS
+ANDERSON - BIBLIOTECA CBTIS 272 (MONGODB ATLAS + RENDER)
 
-MAC
-1. python3 -m venv .venv
-2. source .venv/bin/activate
-3. python3 -m pip install -r requirements.txt
-4. cp .env.example .env
-5. Abrir .env y pegar la cadena completa en MONGO_URI
-6. python3 app.py
-7. Abrir http://127.0.0.1:5000
+ESTA ES LA VERSION DE PRODUCCION. Requiere MONGO_URI real.
+No la ejecutes sin configurar MongoDB Atlas.
 
-WINDOWS
+LOCAL CONTRA ATLAS (opcional):
 1. py -m venv .venv
-2. .venv\Scripts\activate
-3. python -m pip install -r requirements.txt
-4. copy .env.example .env
-5. Abrir .env y pegar la cadena completa en MONGO_URI
-6. python app.py
-7. Abrir http://127.0.0.1:5000
+2. .venv\Scripts\Activate.ps1
+3. py -m pip install -r requirements.txt
+4. Copy-Item .env.example .env
+5. Edita .env y coloca tu MONGO_URI real + SECRET_KEY.
+6. py app.py
 
-RENDER
-Build Command: pip install -r requirements.txt
-Start Command: gunicorn app:app
+RENDER:
+Build command: pip install -r requirements.txt
+Start command: gunicorn app:app --workers 2 --threads 4 --timeout 120
+Health check: /
 
-Variables:
-MONGO_URI = cadena completa de Atlas
-MONGO_DB = catalogo_qr
-SECRET_KEY = una frase larga y privada
+KEYS EN RENDER:
+DATABASE_MODE=mongo
+MONGO_URI=tu URI real de MongoDB Atlas
+MONGO_DB=biblioteca_db
+SECRET_KEY=Render puede generarla con render.yaml
+ADMIN_USERNAME=brocoly
+ADMIN_PASSWORD=4 (muy débil; cambiar antes de publicar)
+APP_BASE_URL=https://TU-SERVICIO.onrender.com
+COOKIE_SECURE=true
+FLASK_DEBUG=false
 
-IMPORTANTE
-- No escribir un punto despues de requirements.txt
-- No subir el archivo .env a GitHub
-- Para escanear desde celular, usar la aplicacion publicada en Render
+Admin: pulsa la corona o abre /admin/login.
+No subas .env ni secretos a GitHub.

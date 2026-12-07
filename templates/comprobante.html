@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Comprobante de préstamo · Biblioteca CBTIS 272{% endblock %}
+{% block content %}
+<section class="public-receipt-wrap">
+  <article class="public-receipt-card">
+    <div class="receipt-topline"><span><i class="bi bi-book-half me-2"></i>BIBLIOTECA CBTIS 272</span><span class="receipt-verified"><i class="bi bi-patch-check-fill me-1"></i>COMPROBANTE</span></div>
+    <div class="receipt-mark"><i class="bi bi-journal-check"></i></div>
+    <span class="section-kicker">REGISTRO DE PRÉSTAMO</span>
+    <h1>Comprobante<br><em>de préstamo.</em></h1>
+    <div class="receipt-book-name"><small>LIBRO</small><strong>{{ prestamo.libro_titulo }}</strong></div>
+    <div class="receipt-details">
+      <div><small>FOLIO</small><b>{{ prestamo.codigo_prestamo }}</b></div>
+      <div><small>TITULAR</small><b>{{ prestamo.usuario_nombre }}</b></div>
+      <div><small>FECHA DE PRÉSTAMO</small><b>{{ prestamo.fecha_prestamo.strftime('%d/%m/%Y %H:%M') }}</b></div>
+      <div><small>ESTADO</small><b class="receipt-status {{ 'is-active' if prestamo.estado == 'activo' else 'is-returned' }}">{{ prestamo.estado|upper }}</b></div>
+    </div>
+    <p class="receipt-footnote"><i class="bi bi-info-circle me-1"></i>Comprobante público de consulta. Para validar el préstamo, presenta el folio al personal de biblioteca.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-bosque w-100">Volver al catálogo <i class="bi bi-arrow-up-right ms-auto"></i></a>
+  </article>
+</section>
+{% endblock %}

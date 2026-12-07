@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Acceso administrador · Biblioteca CBTIS 272{% endblock %}
+{% block content %}
+<section class="admin-gate-wrap">
+  <div class="admin-gate-card">
+    <div class="admin-gate-crown"><i class="bi bi-crown-fill"></i></div>
+    <span class="admin-gate-kicker">ACCESO RESTRINGIDO</span>
+    <h1>Zona de <em>administración</em></h1>
+    <p>Ingresa con las credenciales administrativas para gestionar el catálogo, los apartados, los préstamos y los usuarios de la biblioteca.</p>
+    {% if error %}<div class="alert alert-danger py-2 small">{{ error }}</div>{% endif %}
+    <form method="POST" class="admin-gate-form">
+      <label>Usuario<input name="usuario" autocomplete="username" required placeholder="Usuario administrador"></label>
+      <label>Contraseña<input type="password" name="password" autocomplete="current-password" required placeholder="••••••••"></label>
+      <button type="submit" class="btn btn-bosque w-100"><i class="bi bi-shield-lock me-2"></i>Entrar al panel <i class="bi bi-arrow-up-right ms-auto"></i></button>
+    </form>
+    <a href="{{ url_for('index') }}" class="admin-gate-back"><i class="bi bi-arrow-left me-1"></i>Volver al catálogo</a>
+  </div>
+</section>
+{% endblock %}

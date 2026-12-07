@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Confirmar apartado{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h2 class="h4 fw-semibold mb-3">
+        <i class="bi bi-shield-check me-2"></i>Confirma tu apartado
+      </h2>
+      <p class="mb-1"><strong>Libro:</strong> {{ apartado.libro_titulo }}</p>
+      
+      <!-- Contador visual -->
+      <div class="alert alert-warning d-flex align-items-center mt-3" role="alert">
+        <i class="bi bi-clock-history fs-4 me-3"></i>
+        <div>
+          <strong>Tiempo restante:</strong> 
+          <span id="contador" class="fs-5 fw-bold" data-seconds="{{ restante_segundos }}">--:--</span>
+          <br>
+          <span class="small">Si no confirmas a tiempo, el ejemplar se liberará automáticamente.</span>
+        </div>
+      </div>
+
+      <div class="alert alert-light border text-center mt-3">
+        <span class="text-muted small d-block">Código de confirmación</span>
+        <span class="h3 fw-bold">{{ apartado.codigo_confirmacion }}</span>
+      </div>
+      
+      <form method="POST" action="{{ url_for('confirmar_ok', codigo=apartado.codigo_confirmacion) }}">
+        <button class="btn btn-bosque w-100">
+          <i class="bi bi-check2-circle me-1"></i>Confirmar apartado
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const output = document.getElementById('contador');
+  const button = document.querySelector('form button[type="submit"], form button:not([type])');
+  let seconds = Number(output?.dataset.seconds || 0);
+  const render = () => {
+    const mm = Math.floor(seconds / 60), ss = seconds % 60;
+    output.textContent = `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+    if (seconds <= 30) output.classList.add('text-danger');
+  };
+  render();
+  const interval = setInterval(() => {
+    seconds = Math.max(0, seconds - 1); render();
+    if (seconds === 0) {
+      clearInterval(interval);
+      if (button) { button.disabled = true; button.textContent = 'Tiempo agotado'; }
+      window.location.replace({{ url_for('mis_apartados')|tojson }});
+    }
+  }, 1000);
+})();
+</script>
+{% endblock %}
