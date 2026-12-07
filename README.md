@@ -1,125 +1,62 @@
-# Biblioteca CBTIS 272 · Anderson
+# Anderson Biblioteca · CBTIS 272
 
-Aplicación Flask para catálogo de libros, apartados temporales, préstamos, credenciales QR y administración de usuarios.
+Un solo proyecto y el mismo diseño para dos entornos:
 
-## Qué conserva y qué se añadió
+- **Local:** SQLite persistente; no requiere MongoDB Atlas ni `MONGO_URI`.
+- **Render/GitHub:** MongoDB Atlas con `DATABASE_MODE=mongo` configurado por `render.yaml`.
 
-Se conserva el tema del proyecto: **biblioteca**. Se mantienen catálogo, detalle de libros, registro e inicio de sesión de lectores, perfil con credencial QR, apartados, confirmación, cancelación, vencimiento, comprobante público, préstamos y devoluciones, alta/activación de libros y administración de usuarios.
+## Ejecutar localmente (Windows)
 
-Mejoras de esta versión:
-
-- Botón de corona en la barra superior para entrar directamente al administrador.
-- Cuenta administrativa creada automáticamente a partir de las variables `ADMIN_USERNAME` y `ADMIN_PASSWORD`.
-- Bandeja superior de biblioteca que baja desde la parte superior y vuelve a subir. Muestra apartados pendientes, contador de 5 minutos, préstamos confirmados y enlaces a comprobantes.
-- Modo claro/oscuro disponible desde cualquier pantalla; la preferencia se guarda en el navegador.
-- Rediseño visual orientado a biblioteca, portadas, catálogo y panel administrativo.
-- Contador con segundos calculados a partir de la hora registrada por el servidor.
-- Vencimientos liberan inventario mediante una transición condicional en MongoDB; el ejemplar se repone una sola vez.
-- Apartar y confirmar usan transacciones de MongoDB para mantener sincronizados `libros`, `apartados` y `prestamos`.
-- El QR usa la URL pública configurada en `APP_BASE_URL` para que abra el comprobante en Render.
-
-## Cuenta de administrador
-
-- Usuario: `brocoly`
-- Contraseña inicial solicitada: `4`
-- Acceso: botón con corona o `/admin/login`
-
-La cuenta se crea/actualiza al iniciar el servidor según `ADMIN_USERNAME` y `ADMIN_PASSWORD`. La contraseña `4` es débil; cámbiala por una contraseña larga antes de publicar el sitio para usuarios reales.
-
-## Ejecutar localmente en Windows / Visual Studio Code
-
-1. Extrae la carpeta del proyecto y ábrela en VS Code.
-2. Crea el entorno virtual e instala dependencias:
+Extrae el proyecto, abre la carpeta `Anderson` y haz doble clic en `INICIAR_LOCAL.bat`. También puedes ejecutar desde PowerShell sin activar scripts:
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DATABASE_MODE="local"
+.venv\Scripts\python.exe app.py
 ```
 
-3. Copia `.env.example` a `.env` y completa una conexión real de MongoDB Atlas:
+Abre `http://127.0.0.1:5000`.
 
-```powershell
-Copy-Item .env.example .env
-notepad .env
-```
+Administrador local de demostración: **brocoly / 4**. Esta contraseña es solo para pruebas locales; en Render debes configurar `ADMIN_PASSWORD` con una contraseña segura.
 
-4. Genera una clave para `SECRET_KEY`:
+La base SQLite se guarda en `instance/biblioteca.local.sqlite3`. La clave de sesión local se genera en `instance/local_secret_key.txt`. Ambos quedan excluidos de Git.
 
-```powershell
-py -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+## Catálogo inicial
 
-5. Ejecuta:
+Al arrancar, si `biblioteca_db.libros` está vacía, se cargan ocho libros de muestra. El proceso no duplica libros si vuelves a iniciar la aplicación. Puedes añadir más desde Administración.
 
-```powershell
-py app.py
-```
+## Cupones QR acumulables
 
-6. Abre `http://127.0.0.1:5000`. Esta carpeta es la versión **Atlas/producción** y requiere una URI real de MongoDB Atlas. Para pruebas sin conexión usa el ZIP separado `Anderson-Biblioteca-LOCAL-Visual-Studio.zip`.
+El administrador crea campañas de cupones desde el panel:
 
-## Variables de Render
+- **Personas que pueden canjearlo:** límite total de canjes del QR. `1` significa un solo uso global; un número mayor permite que ese número de usuarios lo canjee.
+- **Cupones por escaneo:** créditos que recibe cada usuario al canjear el QR. Se puede configurar de 1 a 50.
+- Cada cuenta puede canjear cada QR una sola vez.
+- Canjear QR diferentes suma créditos en `usuarios.cupones_devolucion`.
+- El administrador puede desactivar un QR.
+- Al recibir la devolución de un préstamo, el administrador puede marcar `Aplicar cupón`; el sistema consume un crédito y registra la devolución gratuita en el préstamo.
 
-Crea un Web Service desde el repositorio de GitHub, selecciona Python y configura:
+Colecciones nuevas: `cupones` y `canjes_cupones`. Los índices únicos evitan que una misma cuenta canjee el mismo QR dos veces.
 
-| Campo | Valor |
-|---|---|
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `gunicorn app:app --workers 2 --threads 4 --timeout 120` |
-| Health Check Path | `/` |
+## Publicar el mismo proyecto en GitHub + Render
 
-En **Render → Environment**, agrega estas variables:
+Sube la carpeta completa `Anderson` a tu repositorio. No subas `.env` ni `instance/`; el `.gitignore` los excluye. En Render crea un Blueprint desde `render.yaml`.
 
-| Key | Value |
-|---|---|
-| `DATABASE_MODE` | `mongo` |
-| `MONGO_URI` | Cadena de conexión de tu clúster MongoDB Atlas |
-| `MONGO_DB` | `biblioteca_db` |
-| `SECRET_KEY` | Genera un valor aleatorio largo; `render.yaml` también puede generarlo automáticamente |
-| `ADMIN_USERNAME` | `brocoly` |
-| `ADMIN_PASSWORD` | `4` (cambiar por una más segura antes de hacer público el sitio) |
-| `APP_BASE_URL` | `https://TU-SERVICIO.onrender.com` |
-| `COOKIE_SECURE` | `true` |
-| `FLASK_DEBUG` | `false` |
+Build: `pip install -r requirements.txt`
 
-`render.yaml` ya incluye build/start command y las variables. Las variables marcadas `sync: false` se deben completar manualmente en el panel de Render. No se incluye tu URI real de Atlas dentro del repositorio.
+Start: `gunicorn app:app --workers 2 --threads 4 --timeout 120`
 
-## MongoDB Atlas
+Health check: `/health`
 
-La aplicación utiliza la base `biblioteca_db` y estas colecciones:
+Variables que debes completar en Render:
 
-- `usuarios`
-- `libros`
-- `apartados`
-- `prestamos`
+- `MONGO_URI`: cadena de MongoDB Atlas.
+- `ADMIN_PASSWORD`: contraseña segura para el administrador `brocoly`.
+- `APP_BASE_URL`: URL pública de Render (opcional, recomendada para los QR).
 
-En Atlas crea un usuario de base de datos con permisos de lectura/escritura sobre esa base y agrega en Network Access el acceso de red necesario para Render. Copia la URI desde **Connect → Drivers** y colócala como `MONGO_URI` en Render, nunca en un archivo versionado.
+Render genera `SECRET_KEY` y configura `DATABASE_MODE=mongo`, `MONGO_DB=biblioteca_db`, `COOKIE_SECURE=true` y `FLASK_DEBUG=false`.
 
-## Flujo de apartado temporal
+En Atlas utiliza un usuario de base de datos con lectura/escritura y habilita el acceso de red necesario para Render. Atlas debe ser un clúster compatible con transacciones porque los canjes QR se registran de forma atómica.
 
-1. Un lector inicia sesión y elige un libro disponible.
-2. Flask y MongoDB verifican disponibilidad; el ejemplar se descuenta de `ejemplares_disponibles` y se crea el apartado pendiente con su hora de creación y vencimiento de cinco minutos.
-3. El lector puede confirmar antes de vencer; la operación cambia el apartado a confirmado y crea el préstamo dentro de una transacción.
-4. Si cancela o vence, se cambia el estado y se devuelve el ejemplar al inventario una sola vez.
-5. El préstamo confirmado genera un código y QR que abre `/comprobante/<codigo>` en la URL pública.
-6. El personal puede registrar la devolución escaneando el código o desde el panel; una devolución repetida no agrega existencias dos veces.
-
-## Seguridad y GitHub
-
-- No subas `.env`, `.git`, claves, contraseñas ni URI de Atlas.
-- El `.gitignore` excluye `.env`, entornos virtuales y archivos locales.
-- El ZIP de entrega no contiene el `.env` que venía dentro del archivo enviado ni el historial `.git` original.
-- El QR público del préstamo muestra los datos del comprobante que usa la aplicación; no coloques contraseñas, URI ni secretos en él.
-
-## Importante antes de subir a GitHub
-
-El ZIP original que se recibió incluía un `.env` y ese archivo aparecía seguido por Git. Esta versión de entrega **no incluye** `.env` ni `.git`. Si la versión anterior ya se subió a GitHub, elimina el archivo del seguimiento y cambia las credenciales de Atlas y la `SECRET_KEY` porque el historial anterior pudo conservarlas:
-
-```powershell
-git rm --cached .env
-git add .gitignore
-git commit -m "Retira variables privadas del repositorio"
-git push
-```
-
-Después actualiza `MONGO_URI` en Render con la nueva contraseña de tu usuario de Atlas. No basta con borrar el archivo si la contraseña antigua ya estuvo en un commit.
+`.env.example` es una plantilla y sí se sube a GitHub. El `.env` real nunca se sube.

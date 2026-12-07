@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Mis cupones · Biblioteca{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div><span class="text-success small fw-semibold">MONEDERO DIGITAL</span><h1 class="h3 fw-bold mb-0">Mis cupones</h1></div>
+  <a href="{{ url_for('perfil') }}" class="btn btn-outline-dark">Volver al perfil</a>
+</div>
+<div class="card border-0 shadow-sm p-4 mb-4 bg-success text-white">
+  <div class="small opacity-75">Saldo acumulado</div><div class="display-3 fw-bold">{{ saldo }}</div><div>devoluciones gratis disponibles</div>
+</div>
+{% if canjes %}
+<div class="table-responsive"><table class="table align-middle bg-white"><thead><tr><th>Cupón QR</th><th>Código</th><th>Créditos recibidos</th><th>Canjeado</th></tr></thead><tbody>
+{% for c in canjes %}<tr><td class="fw-semibold">{{ c.nombre_cupon or 'Devolución gratis' }}</td><td><code>{{ c.codigo }}</code></td><td>+{{ c.cupones_otorgados }}</td><td>{{ c.canjeado_en.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="text-center text-muted py-5">Aún no has canjeado ningún QR.</div>{% endif %}
+{% endblock %}

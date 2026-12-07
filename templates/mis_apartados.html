@@ -1,27 +1,50 @@
 {% extends "base.html" %}
-{% block title %}Mis apartados · Biblioteca CBTIS 272{% endblock %}
+{% block title %}Mis apartados{% endblock %}
 {% block content %}
-<section class="page-heading-row"><div><span class="section-kicker">TU ACTIVIDAD</span><h1 class="page-title">Mis apartados</h1><p class="page-subtitle">Consulta el estado de tus reservas y comprobantes de préstamo.</p></div><a href="{{ url_for('index') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-search me-1"></i>Explorar catálogo</a></section>
+<h1 class="h3 fw-semibold mb-4">Mis apartados</h1>
+
 {% if apartados %}
-<div class="table-responsive apartados-table-wrap">
-  <table class="table align-middle tabla-admin mb-0">
-    <thead class="table-light"><tr><th>Libro</th><th>Estado</th><th>Creado</th><th>Confirmado</th><th class="text-end">Acciones</th></tr></thead>
+<div class="table-responsive">
+  <table class="table align-middle tabla-admin bg-white rounded-3 overflow-hidden">
+    <thead class="table-light">
+      <tr>
+        <th>Libro</th><th>Estado</th><th>Creado</th><th>Confirmado</th><th class="text-end">Acciones</th>
+      </tr>
+    </thead>
     <tbody>
       {% for ap in apartados %}
       <tr>
         <td class="fw-semibold">{{ ap.libro_titulo }}</td>
-        <td><span class="badge badge-estado {% if ap.estado == 'confirmado' %}bg-success{% elif ap.estado == 'pendiente' %}bg-warning text-dark{% elif ap.estado == 'cancelado' %}bg-secondary{% else %}bg-danger{% endif %}">{{ ap.estado }}</span>
-          {% if ap.estado == 'pendiente' %}<div class="small mt-1 reservation-expiry" data-apartado-expiry="{{ ap.vence_iso }}">Tiempo restante…</div>{% endif %}
+        <td>
+          <span class="badge badge-estado
+            {% if ap.estado == 'confirmado' %}bg-success
+            {% elif ap.estado == 'pendiente' %}bg-warning text-dark
+            {% elif ap.estado == 'cancelado' %}bg-secondary
+            {% else %}bg-danger{% endif %}">
+            {{ ap.estado }}
+          </span>
         </td>
         <td class="text-muted small">{{ ap.creado_en.strftime('%d/%m/%Y %H:%M') }}</td>
-        <td class="text-muted small">{{ ap.confirmado_en.strftime('%d/%m/%Y %H:%M') if ap.confirmado_en else '—' }}</td>
+        <td class="text-muted small">
+          {{ ap.confirmado_en.strftime('%d/%m/%Y %H:%M') if ap.confirmado_en else '—' }}
+        </td>
         <td class="text-end">
           {% if ap.estado == 'pendiente' %}
             <a href="{{ url_for('confirmar', codigo=ap.codigo_confirmacion) }}" class="btn btn-sm btn-bosque mb-1">Confirmar</a>
-            <form method="POST" action="{{ url_for('cancelar', apartado_id=ap._id) }}" class="d-inline"><button class="btn btn-sm btn-outline-danger mb-1">Cancelar</button></form>
-          {% elif ap.estado == 'confirmado' and ap.codigo_prestamo %}
-            <a href="{{ url_for('ver_qr_prestamo', codigo=ap.codigo_prestamo) }}" class="btn btn-sm btn-success mb-1"><i class="bi bi-qr-code me-1"></i>Ver QR</a>
-          {% elif ap.estado == 'devuelto' %}<span class="text-muted small">Devuelto</span>{% endif %}
+          {% endif %}
+          
+          {% if ap.estado == 'confirmado' %}
+            <!-- BOTÓN PARA VER EL QR -->
+            <a href="{{ url_for('ver_qr_prestamo', codigo=ap.codigo_prestamo) }}" class="btn btn-sm btn-success mb-1">
+              <i class="bi bi-qr-code"></i> Ver QR
+            </a>
+          {% endif %}
+
+          {% if ap.estado in ['pendiente', 'confirmado'] %}
+            <form method="POST" action="{{ url_for('cancelar', apartado_id=ap._id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-danger mb-1">Cancelar</button>
+            </form>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}
@@ -29,11 +52,9 @@
   </table>
 </div>
 {% else %}
-<div class="apartados-empty"><i class="bi bi-journal-bookmark"></i><h2>Aún no tienes apartados.</h2><p>Cuando apartes un libro, su contador y estado aparecerán aquí.</p><a href="{{ url_for('index') }}" class="btn btn-bosque">Ir al catálogo <i class="bi bi-arrow-up-right ms-1"></i></a></div>
+<div class="text-center py-5">
+  <i class="bi bi-bookmark display-4 text-muted"></i>
+  <p class="text-muted mt-2">Aún no tienes apartados.</p>
+</div>
 {% endif %}
-{% endblock %}
-{% block scripts %}
-<script>
-(() => {const nodes=[...document.querySelectorAll('[data-apartado-expiry]')];if(!nodes.length)return;function tick(){let expired=false;nodes.forEach(el=>{const left=Math.max(0,Math.floor((new Date(el.dataset.apartadoExpiry).getTime()-Date.now())/1000));if(left<=0){el.textContent='Vencido';el.classList.add('text-danger');expired=true;return;}el.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')} restantes`;});if(expired)setTimeout(()=>location.reload(),1500);}tick();setInterval(tick,1000);})();
-</script>
 {% endblock %}

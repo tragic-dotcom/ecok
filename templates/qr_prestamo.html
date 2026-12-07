@@ -37,7 +37,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function() {
-    var urlComprobante = {{ url_publica|tojson }};
+    var urlComprobante = "{{ url_publica }}";
     
     new QRCode(document.getElementById("qrcode"), {
       text: urlComprobante,

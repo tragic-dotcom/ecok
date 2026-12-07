@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Administración{% endblock %}
+
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <div><span class="section-kicker">CONTROL DE BIBLIOTECA</span><h1 class="h3 fw-semibold mb-0">Panel de administración</h1></div>
+  <h1 class="h3 fw-semibold mb-0">Panel de administración</h1>
   <a href="{{ url_for('admin_usuarios') }}" class="btn btn-bosque">
     <i class="bi bi-people me-1"></i>Usuarios
   </a>
@@ -38,7 +40,7 @@
 
 <!-- Libros -->
 <section class="mb-5">
-  <h2 class="h5 fw-semibold mb-3 admin-section-heading"><i class="bi bi-journal-plus me-2"></i>Catálogo y ejemplares</h2>
+  <h2 class="h5 fw-semibold mb-3"><i class="bi bi-journal-plus me-2"></i>Libros</h2>
   <div class="card p-3 mb-3">
     <form method="POST" action="{{ url_for('admin_libro_nuevo') }}" class="row g-2 align-items-end">
       <div class="col-md-3"><label class="form-label small">Título</label>
@@ -87,9 +89,53 @@
   </div>
 </section>
 
+<!-- Cupones QR acumulables -->
+<section class="mb-5" id="cupones-qr">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="h5 fw-semibold mb-0"><i class="bi bi-ticket-perforated me-2"></i>Cupones QR de devolución gratis</h2>
+    <span class="badge text-bg-success">Solo administrador</span>
+  </div>
+  <div class="card p-3 mb-3">
+    <p class="small text-muted mb-3">Crea un QR de cupón. Configura cuántas personas pueden canjearlo y cuántos créditos recibe cada persona. Cada usuario puede canjear cada QR una sola vez; los cupones de distintos QR se van acumulando en su perfil.</p>
+    <form method="POST" action="{{ url_for('admin_cupon_nuevo') }}" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label small">Nombre del cupón</label><input name="nombre" class="form-control" placeholder="Ej. Devolución gratis" maxlength="80" required></div>
+      <div class="col-md-4"><label class="form-label small">Descripción</label><input name="descripcion" class="form-control" placeholder="Beneficio por escanear este QR" maxlength="240"></div>
+      <div class="col-md-2"><label class="form-label small">Personas que pueden canjearlo</label><input type="number" name="max_canjeos" class="form-control" min="1" max="10000" value="1" required></div>
+      <div class="col-md-2"><label class="form-label small">Cupones por escaneo</label><input type="number" name="cupones_por_canje" class="form-control" min="1" max="50" value="1" required></div>
+      <div class="col-md-1"><button class="btn btn-bosque w-100"><i class="bi bi-qr-code"></i> Crear</button></div>
+    </form>
+  </div>
+
+  {% if cupones %}
+  <div class="row g-3">
+    {% for c in cupones %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card p-3 h-100 coupon-admin-card">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div><h3 class="h6 fw-bold mb-1">{{ c.nombre }}</h3><code>{{ c.codigo }}</code></div>
+          <span class="badge {{ 'bg-success' if c.activo else 'bg-secondary' }}">{{ 'Activo' if c.activo else 'Inactivo' }}</span>
+        </div>
+        <p class="small text-muted mt-2 mb-2">{{ c.descripcion }}</p>
+        <div class="small mb-2"><strong>{{ c.canjeos }}</strong> / {{ c.max_canjeos }} canjeos · <strong>{{ c.cupones_por_canje }}</strong> cupón(es) por persona</div>
+        <div class="d-flex justify-content-center p-2 bg-white rounded-3 mb-2">
+          <img src="{{ c.qr_image }}" alt="QR del cupón {{ c.nombre }}" width="132" height="132" class="img-fluid">
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <a class="small" href="{{ c.url_publica }}" target="_blank">Abrir cupón</a>
+          <form method="POST" action="{{ url_for('admin_cupon_estado', cupon_id=c._id) }}"><button class="btn btn-sm btn-outline-dark">{{ 'Desactivar' if c.activo else 'Activar' }}</button></form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-light border small">Todavía no hay cupones. Crea el primero con el formulario.</div>
+  {% endif %}
+</section>
+
 <!-- Apartados -->
 <section class="mb-5">
-  <h2 class="h5 fw-semibold mb-3 admin-section-heading"><i class="bi bi-bookmark me-2"></i>Apartados recientes</h2>
+  <h2 class="h5 fw-semibold mb-3"><i class="bi bi-bookmark me-2"></i>Apartados recientes</h2>
   <div class="table-responsive">
     <table class="table align-middle tabla-admin bg-white">
       <thead class="table-light">
@@ -103,8 +149,11 @@
           <td class="text-muted small">{{ ap.creado_en.strftime('%d/%m/%Y %H:%M') }}</td>
           <td class="text-end">
             {% if ap.estado == 'pendiente' %}
+              <form method="POST" action="{{ url_for('admin_apartado_estado', apartado_id=ap._id, estado='confirmado') }}" class="d-inline">
+                <button class="btn btn-sm btn-bosque">Confirmar</button>
+              </form>
               <form method="POST" action="{{ url_for('admin_apartado_estado', apartado_id=ap._id, estado='cancelado') }}" class="d-inline">
-                <button class="btn btn-sm btn-outline-danger">Liberar apartado</button>
+                <button class="btn btn-sm btn-outline-danger">Cancelar</button>
               </form>
             {% endif %}
           </td>
@@ -117,7 +166,7 @@
 
 <!-- Préstamos -->
 <section>
-  <h2 class="h5 fw-semibold mb-3 admin-section-heading"><i class="bi bi-arrow-left-right me-2"></i>Préstamos y devoluciones</h2>
+  <h2 class="h5 fw-semibold mb-3"><i class="bi bi-arrow-left-right me-2"></i>Préstamos y Devoluciones</h2>
   
   <div class="row g-3 mb-3">
     <!-- Formulario de escaneo QR / Devolución rápida -->
@@ -129,6 +178,10 @@
           <div class="input-group">
             <input name="codigo_qr" class="form-control" placeholder="PR-..." required autofocus>
             <button class="btn btn-success" type="submit"><i class="bi bi-check-lg"></i> Recibir</button>
+          </div>
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" name="usar_cupon" value="1" id="usarCuponQR">
+            <label class="form-check-label small" for="usarCuponQR">Aplicar un cupón acumulado del usuario</label>
           </div>
         </form>
       </div>
@@ -174,6 +227,7 @@
           <td class="text-end">
             {% if p.estado == 'activo' %}
             <form method="POST" action="{{ url_for('admin_devolver', prestamo_id=p._id) }}" class="d-inline">
+              <label class="small text-muted me-1"><input type="checkbox" name="usar_cupon" value="1"> Cupón</label>
               <button class="btn btn-sm btn-outline-dark">Devolver manual</button>
             </form>
             {% endif %}

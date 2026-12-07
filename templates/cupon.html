@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Cupón QR · Biblioteca{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card border-0 shadow-sm p-4 text-center coupon-landing">
+      <div class="display-4 text-success mb-2"><i class="bi bi-ticket-perforated"></i></div>
+      <span class="badge text-bg-success align-self-center mb-2">CUPÓN DE DEVOLUCIÓN GRATIS</span>
+      <h1 class="h3 fw-bold">{{ cupon.nombre }}</h1>
+      <p class="text-muted">{{ cupon.descripcion }}</p>
+      <div class="row g-2 my-3">
+        <div class="col-6"><div class="bg-light rounded-3 p-3 h-100"><div class="small text-muted">Canjes disponibles</div><strong class="h4 mb-0">{{ [cupon.max_canjeos - cupon.canjeos, 0]|max }}</strong></div></div>
+        <div class="col-6"><div class="bg-light rounded-3 p-3 h-100"><div class="small text-muted">Recibes al escanear</div><strong class="h4 mb-0">{{ cupon.cupones_por_canje }}</strong></div></div>
+      </div>
+      <div class="alert alert-success text-start small"><i class="bi bi-info-circle me-1"></i>Cada QR puede canjearse una sola vez por cuenta. Puedes acumular créditos al canjear otros QR distintos. Cada crédito cubre una devolución gratis.</div>
+      <p class="small text-muted mb-3">Tu saldo actual: <strong>{{ saldo }}</strong> cupón(es)</p>
+      {% if ya_canjeado %}
+        <div class="alert alert-warning mb-0">Tu cuenta ya canjeó este QR. No se puede repetir.</div>
+      {% elif agotado or vencido or not cupon.activo %}
+        <div class="alert alert-danger mb-0">Este cupón ya no está disponible.</div>
+      {% else %}
+        <form method="POST"><button class="btn btn-bosque btn-lg w-100"><i class="bi bi-plus-circle me-1"></i>Canjear y agregar a mis cupones</button></form>
+      {% endif %}
+      <a class="btn btn-link mt-2" href="{{ url_for('mis_cupones') }}">Ver mi monedero</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

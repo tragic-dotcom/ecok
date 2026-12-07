@@ -1,31 +1,51 @@
-ANDERSON - BIBLIOTECA CBTIS 272 (MONGODB ATLAS + RENDER)
+ANDERSON BIBLIOTECA - UN SOLO PROYECTO LOCAL + GITHUB + RENDER
 
-ESTA ES LA VERSION DE PRODUCCION. Requiere MONGO_URI real.
-No la ejecutes sin configurar MongoDB Atlas.
+LOCAL (SIN ATLAS)
+1. Extrae el ZIP.
+2. Abre la carpeta Anderson, donde están app.py y requirements.txt.
+3. Haz doble clic en INICIAR_LOCAL.bat.
+4. Abre http://127.0.0.1:5000
+5. Acceso admin local: usuario brocoly / contraseña 4.
 
-LOCAL CONTRA ATLAS (opcional):
-1. py -m venv .venv
-2. .venv\Scripts\Activate.ps1
-3. py -m pip install -r requirements.txt
-4. Copy-Item .env.example .env
-5. Edita .env y coloca tu MONGO_URI real + SECRET_KEY.
-6. py app.py
+No necesitas activar PowerShell ni configurar MONGO_URI. DATABASE_MODE=local utiliza SQLite en instance/biblioteca.local.sqlite3. Al iniciar por primera vez se cargan libros de muestra.
 
-RENDER:
-Build command: pip install -r requirements.txt
-Start command: gunicorn app:app --workers 2 --threads 4 --timeout 120
-Health check: /
+Manual desde PowerShell (sin activar scripts):
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DATABASE_MODE="local"
+.venv\Scripts\python.exe app.py
 
-KEYS EN RENDER:
+LIBROS DE MUESTRA
+Se agregan automáticamente una sola vez cuando el catálogo está vacío. Puedes administrar libros desde el panel admin.
+
+CUPONES QR ACUMULABLES
+- Solo el administrador crea los QR.
+- El administrador configura cuántas personas pueden canjear cada QR.
+- También elige cuántos cupones de devolución gratis entrega cada escaneo válido.
+- Cada usuario puede canjear un mismo QR una sola vez.
+- Los cupones de QR distintos se acumulan en el perfil.
+- Al registrar una devolución desde Admin, se puede marcar "Aplicar cupón" para consumir un crédito.
+
+ADMIN LOCAL: brocoly / 4
+
+GITHUB + RENDER (MISMO CÓDIGO)
+1. Sube el contenido de esta carpeta a tu repositorio GitHub. Incluye render.yaml.
+2. Conecta el repositorio en Render usando Blueprint.
+3. En Environment completa MONGO_URI y ADMIN_PASSWORD; APP_BASE_URL es opcional.
+4. render.yaml configura DATABASE_MODE=mongo, MONGO_DB=biblioteca_db, genera SECRET_KEY y usa /health.
+5. En Atlas, el usuario de base de datos necesita permisos de lectura/escritura y Network Access debe permitir a Render.
+
+Variables Render:
 DATABASE_MODE=mongo
-MONGO_URI=tu URI real de MongoDB Atlas
+MONGO_URI=tu URI real Atlas
 MONGO_DB=biblioteca_db
-SECRET_KEY=Render puede generarla con render.yaml
-ADMIN_USERNAME=brocoly
-ADMIN_PASSWORD=4 (muy débil; cambiar antes de publicar)
-APP_BASE_URL=https://TU-SERVICIO.onrender.com
+SECRET_KEY=generada por Render
 COOKIE_SECURE=true
 FLASK_DEBUG=false
+ADMIN_USERNAME=brocoly
+ADMIN_PASSWORD=elige una contraseña segura
+ADMIN_EMAIL=brocoly@biblioteca.local
+APP_BASE_URL=URL pública del servicio (opcional)
 
-Admin: pulsa la corona o abre /admin/login.
-No subas .env ni secretos a GitHub.
+IMPORTANTE: .env.example sí se sube, .env real no. .gitignore excluye .env, instance y SQLite.
+La cuenta brocoly/4 es solo para pruebas locales. En Render define ADMIN_PASSWORD con una contraseña segura.

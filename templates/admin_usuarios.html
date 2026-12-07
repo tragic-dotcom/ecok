@@ -30,16 +30,15 @@
         </td>
         <td class="text-muted small">{{ u.creado_en.strftime('%d/%m/%Y') }}</td>
         <td class="text-end">
-          {% if u.usuario_admin == 'brocoly' %}
-            <span class="badge bg-warning text-dark">Admin principal</span>
-          {% else %}
-            <form method="POST" action="{{ url_for('admin_cambiar_rol', usuario_id=u._id) }}" class="d-inline">
-              <button class="btn btn-sm btn-outline-dark">{{ 'Quitar admin' if u.rol == 'admin' else 'Hacer admin' }}</button>
-            </form>
-            <form method="POST" action="{{ url_for('admin_eliminar_usuario', usuario_id=u._id) }}" class="d-inline" onsubmit="return confirm('¿Eliminar a {{ u.nombre }}?');">
-              <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-            </form>
-          {% endif %}
+          <form method="POST" action="{{ url_for('admin_cambiar_rol', usuario_id=u._id) }}" class="d-inline">
+            <button class="btn btn-sm btn-outline-dark">
+              {{ 'Quitar admin' if u.rol == 'admin' else 'Hacer admin' }}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_eliminar_usuario', usuario_id=u._id) }}" class="d-inline"
+                onsubmit="return confirm('¿Eliminar a {{ u.nombre }}?');">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
         </td>
       </tr>
       {% endfor %}
